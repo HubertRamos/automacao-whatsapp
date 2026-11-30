@@ -2,7 +2,10 @@
   "name": "whatsapp-ai",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@10.0.0",
-  "scripts": {"dev":"pnpm --filter @whatsapp-ai/web dev","build":"pnpm --filter @whatsapp-ai/web build","lint":"pnpm --filter @whatsapp-ai/web lint","typecheck":"pnpm --filter @whatsapp-ai/web typecheck"},
-  "devDependencies": {"turbo":"^2.3.3","typescript":"^5.7.2"}
+  "scripts": {
+    "dev": "npm run dev --prefix apps/web",
+    "build": "npm run build --prefix apps/web",
+    "lint": "npm run lint --prefix apps/web",
+    "typecheck": "npm run typecheck --prefix apps/web"
+  }
 }
