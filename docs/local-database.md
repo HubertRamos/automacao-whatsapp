@@ -1,6 +1,6 @@
-# Banco de dados local — WhatsApp AI
+# Banco de dados e autenticação local — WhatsApp AI
 
-O desenvolvimento inicial usa SQLite local com Prisma. O banco é um arquivo no computador de desenvolvimento; não é um banco compartilhado nem persistente quando a aplicação roda na Vercel.
+O desenvolvimento inicial usa SQLite local com Prisma e autenticação própria. O banco é um arquivo no computador de desenvolvimento; não é compartilhado nem persistente quando a aplicação roda na Vercel.
 
 ## Requisitos
 - Node.js 22+
@@ -8,14 +8,22 @@ O desenvolvimento inicial usa SQLite local com Prisma. O banco é um arquivo no 
 
 ## Configuração
 1. Entre em `apps/web`.
-2. Copie `apps/web/.env.example` para `apps/web/.env` (ou crie o arquivo).
-3. Defina:
+2. Copie `.env.example` para `.env`.
+3. Configure:
 
 ```env
 DATABASE_URL="file:./dev.db"
+AUTH_SECRET="gere-um-segredo-aleatorio-com-pelo-menos-32-caracteres"
+BOOTSTRAP_ADMIN_EMAIL="seu-email"
+BOOTSTRAP_ADMIN_PASSWORD="uma-senha-forte-com-12-caracteres-ou-mais"
+BOOTSTRAP_BUSINESS_NAME="Nome da sua empresa"
 ```
 
-4. Na raiz do repositório, execute:
+Gere um segredo seguro com `openssl rand -base64 32`. Não use os valores de exemplo em ambientes reais e nunca envie o arquivo `.env` ao Git.
+
+## Criar banco e administrador
+
+Na raiz do repositório:
 
 ```bash
 npm install
@@ -25,20 +33,27 @@ npm run db:seed
 npm run dev
 ```
 
-O arquivo SQLite será criado em `apps/web/prisma/dev.db` e está ignorado pelo Git.
+Abra `http://localhost:3000/login` e entre com o e-mail e senha definidos em `.env`. O seed cria ou atualiza a empresa inicial e o usuário administrador. A senha é armazenada com hash bcrypt, nunca em texto puro.
 
-## Estrutura
-- `Business`: organização/empresa (tenant).
-- `User`: usuário administrador individual, com vínculo opcional a uma empresa durante o cadastro assistido.
-- `BusinessSettings`: configurações do assistente por empresa.
-- `Customer`: contatos identificados por telefone dentro de cada empresa.
-- `Conversation`: atendimentos e estado de pausa/transferência para humano.
-- `Message`: histórico de mensagens recebidas e enviadas.
+## Sessão
+- Login validado no servidor com bcrypt.
+- Cookie de sessão JWT assinado, HttpOnly, SameSite=Lax e Secure em produção.
+- Sessões expiram em sete dias.
+- Middleware protege o painel e o dashboard consulta o usuário novamente no banco.
+- Cadastro assistido: não existe formulário público de registro.
 
-Todas as entidades operacionais carregam `businessId`. Consultas da aplicação devem sempre filtrar pelo tenant autenticado; nunca confiar em um businessId enviado pelo navegador.
+## Estrutura multiempresa
+- `Business`: empresa (tenant).
+- `User`: administrador individual, vinculado a uma empresa.
+- `BusinessSettings`: configurações do assistente.
+- `Customer`: contatos por empresa.
+- `Conversation`: atendimentos e estado de pausa/transferência humana.
+- `Message`: histórico de mensagens.
+
+Todas as entidades operacionais carregam `businessId`. Consultas devem sempre filtrar pelo tenant autenticado, nunca confiar em um businessId enviado pelo navegador.
 
 ## Migração futura para Supabase
-O acesso ao banco deve passar pelo Prisma Client exportado em `lib/db/prisma.ts`, sem SQL espalhado nas páginas. Para migrar, criaremos um banco PostgreSQL no Supabase, ajustaremos o provider do Prisma para `postgresql`, configuraremos `DATABASE_URL` e `DIRECT_URL`, geraremos/aplicaremos migrations e validaremos o isolamento entre empresas. O schema foi mantido relacional e sem recursos exclusivos do SQLite para facilitar essa troca.
+A autenticação e as consultas ficam isoladas em módulos de servidor. Na migração, trocaremos a persistência para PostgreSQL/Supabase e adaptaremos a autenticação ao provedor escolhido, preservando o modelo e os limites entre empresas. O schema evita recursos exclusivos do SQLite.
 
 ## Limite da Vercel
-SQLite local é adequado para desenvolvimento, testes e protótipo em uma máquina. O filesystem de funções/deploy da Vercel não deve ser usado como armazenamento persistente. Até a migração para PostgreSQL, o banco local só existe no computador onde a aplicação está rodando.
+SQLite local serve para desenvolvimento e testes em uma máquina. O filesystem das funções/deploy da Vercel não é persistente. A Vercel pode publicar a interface, mas login e dados precisam de banco persistente configurado antes de serem usados lá.
