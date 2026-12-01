@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createBrowserClient } from "@supabase/ssr";
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -45,7 +44,6 @@ export default function LoginPage() {
         <p className="eyebrow">ÁREA ADMINISTRATIVA</p>
         <h1>Bem-vindo de volta.</h1>
         <p className="auth-description">Entre para acompanhar os atendimentos e configurar seu assistente.</p>
-        {searchParams.get("setup") === "supabase" && <p className="notice">O Supabase ainda precisa ser conectado ao projeto.</p>}
         <form onSubmit={handleLogin} className="auth-form">
           <label htmlFor="email">E-mail</label>
           <input id="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@empresa.com" />
