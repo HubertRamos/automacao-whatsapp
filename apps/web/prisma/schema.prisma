@@ -19,6 +19,7 @@ model Business {
   customers   Customer[]
   conversations Conversation[]
   messages    Message[]
+  whatsappConnection WhatsAppConnection?
 }
 
 model User {
@@ -93,4 +94,19 @@ model Message {
 
   @@unique([businessId, providerMessageId])
   @@index([businessId, conversationId, createdAt])
+}
+
+
+model WhatsAppConnection {
+  id            String   @id @default(cuid())
+  businessId    String   @unique
+  business      Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  phoneNumberId String   @unique
+  wabaId        String?
+  displayPhone  String?
+  status        String   @default("pending")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([phoneNumberId])
 }
