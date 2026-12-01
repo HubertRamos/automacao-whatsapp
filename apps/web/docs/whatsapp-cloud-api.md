@@ -4,6 +4,7 @@
 
 - Endpoint de verificação do webhook: `GET /api/webhooks/whatsapp`.
 - Endpoint de eventos: `POST /api/webhooks/whatsapp`.
+- Endpoint autenticado de envio de texto: `POST /api/whatsapp/messages`.
 - Validação de assinatura `X-Hub-Signature-256` com o App Secret.
 - Roteamento multiempresa pelo `phone_number_id`.
 - Persistência idempotente de mensagens recebidas, clientes e conversas.
