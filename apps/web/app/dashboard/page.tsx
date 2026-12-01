@@ -53,7 +53,7 @@ export default async function DashboardPage() {
         <p className="auth-description">Este é o espaço de gestão de {user.business.name}.</p>
       </section>
       <section className="dashboard-grid">
-        <article className="module-card"><span className="module-number">01</span><h3>Empresa</h3><p>Dados e informações do negócio.</p></article>
+        <Link className="module-card module-link" href="/dashboard/empresa"><span className="module-number">01</span><h3>Empresa</h3><p>Editar dados, descrição e configurações do assistente.</p><span className="module-link-arrow">→</span></Link>
         <article className="module-card"><span className="module-number">02</span><h3>Assistente IA</h3><p>Personalidade, conhecimento e regras.</p></article>
         <article className="module-card"><span className="module-number">03</span><h3>WhatsApp</h3><p>Conexão do canal de atendimento.</p></article>
         <article className="module-card"><span className="module-number">04</span><h3>Atendimentos</h3><p>Conversas e encaminhamentos humanos.</p></article>
