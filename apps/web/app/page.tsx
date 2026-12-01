@@ -14,7 +14,7 @@ export default function Home() {
         <Link className="brand" href="/">
           <span className="brand-mark">W</span> WhatsApp AI
         </Link>
-        <span className="status"><i /> Ambiente de desenvolvimento</span>
+        <div className="top-actions"><span className="status"><i /> Ambiente de desenvolvimento</span><Link className="login-link" href="/login">Entrar</Link></div>
       </header>
       <section className="hero">
         <p className="eyebrow">PLATAFORMA DE ATENDIMENTO INTELIGENTE</p>
