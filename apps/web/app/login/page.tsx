@@ -57,11 +57,3 @@ export default function LoginPage() {
     </main>
   );
 }
-
-function LinkHome({ href }: { href: string }) {
-  return <a className="auth-brand" href={href}><span className="brand-mark">W</span> WhatsApp AI</a>;
-}
-
-function Link({ hrefHome }: { hrefHome: string }) {
-  return <LinkHome href={hrefHome} />;
-}
