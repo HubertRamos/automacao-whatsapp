@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { createBrowserClient } from "@supabase/ssr";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,25 +15,24 @@ export default function LoginPage() {
     event.preventDefault();
     setError("");
     setLoading(true);
-
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !anonKey) {
-      setError("O acesso ainda não foi configurado. Adicione as variáveis do Supabase na Vercel.");
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setError(result.error || "Não foi possível entrar. Tente novamente.");
+        return;
+      }
+      router.replace("/dashboard");
+      router.refresh();
+    } catch {
+      setError("Não foi possível conectar ao servidor. Tente novamente.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const supabase = createBrowserClient(url, anonKey);
-    const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-
-    if (authError) {
-      setError("Não foi possível entrar. Confira seu e-mail e senha ou peça acesso ao administrador.");
-      return;
-    }
-    router.push("/dashboard");
-    router.refresh();
   }
 
   return (
@@ -46,7 +44,7 @@ export default function LoginPage() {
         <p className="auth-description">Entre para acompanhar os atendimentos e configurar seu assistente.</p>
         <form onSubmit={handleLogin} className="auth-form">
           <label htmlFor="email">E-mail</label>
-          <input id="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@empresa.com" />
+          <input id="email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@empresa.com" />
           <label htmlFor="password">Senha</label>
           <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Sua senha" />
           {error && <p className="form-error" role="alert">{error}</p>}
