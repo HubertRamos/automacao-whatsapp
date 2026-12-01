@@ -32,7 +32,7 @@ export default async function DashboardPage() {
     <section className="dashboard-grid">
       <Link className="module-card module-link" href="/dashboard/empresa"><span className="module-number">01</span><h3>Empresa</h3><p>Editar dados, descrição e configurações do assistente.</p><span className="module-link-arrow">→</span></Link>
       <article className="module-card"><span className="module-number">02</span><h3>Assistente IA</h3><p>Personalidade, conhecimento e regras.</p></article>
-      <article className="module-card"><span className="module-number">03</span><h3>WhatsApp</h3><p>Conexão do canal de atendimento.</p></article>
+      <Link className="module-card module-link" href="/dashboard/whatsapp"><span className="module-number">03</span><h3>WhatsApp</h3><p>Conectar número, acompanhar status e configurar o webhook.</p><span className="module-link-arrow">→</span></Link>
       <article className="module-card"><span className="module-number">04</span><h3>Atendimentos</h3><p>Conversas e encaminhamentos humanos.</p></article>
     </section>
   </main>;
