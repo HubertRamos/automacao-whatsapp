@@ -8,7 +8,7 @@ O desenvolvimento inicial usa SQLite local com Prisma. O banco é um arquivo no 
 
 ## Configuração
 1. Entre em `apps/web`.
-2. Copie `.env.example` para `.env.local` (ou crie o arquivo).
+2. Copie `apps/web/.env.example` para `apps/web/.env` (ou crie o arquivo).
 3. Defina:
 
 ```env
