@@ -1,23 +1,21 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "../../lib/supabase/server";
+import { db } from "../../lib/db/prisma";
+import { getSessionUserId } from "../../lib/auth/session";
+
+export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anonKey) redirect("/login?setup=supabase");
+  const userId = await getSessionUserId();
+  if (!userId) redirect("/login");
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: { email: true, fullName: true, business: { select: { name: true, status: true } } },
+  });
   if (!user) redirect("/login");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, role, business_id")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (!profile?.business_id) {
+  if (!user.business) {
     return (
       <main className="auth-shell">
         <section className="auth-card">
@@ -30,11 +28,18 @@ export default async function DashboardPage() {
     );
   }
 
-  const { data: business } = await supabase
-    .from("businesses")
-    .select("name")
-    .eq("id", profile.business_id)
-    .maybeSingle();
+  if (user.business.status !== "active") {
+    return (
+      <main className="auth-shell">
+        <section className="auth-card">
+          <p className="eyebrow">ACESSO SUSPENSO</p>
+          <h1>Entre em contato com o administrador.</h1>
+          <p className="auth-description">O acesso desta empresa está temporariamente suspenso.</p>
+          <form action="/auth/signout" method="post"><button type="submit" className="secondary-button">Sair</button></form>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="dashboard-shell">
@@ -44,8 +49,8 @@ export default async function DashboardPage() {
       </header>
       <section className="dashboard-welcome">
         <p className="eyebrow">PAINEL ADMINISTRATIVO</p>
-        <h1>Olá, {profile.full_name || user.email}.</h1>
-        <p className="auth-description">Este é o espaço de gestão de {business?.name || "sua empresa"}.</p>
+        <h1>Olá, {user.fullName || user.email}.</h1>
+        <p className="auth-description">Este é o espaço de gestão de {user.business.name}.</p>
       </section>
       <section className="dashboard-grid">
         <article className="module-card"><span className="module-number">01</span><h3>Empresa</h3><p>Dados e informações do negócio.</p></article>
