@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { db } from "../../../lib/db/prisma";
 import { getSessionUserId } from "../../../lib/auth/session";
+import ConnectionForm from "./ConnectionForm";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function WhatsAppSettingsPage() {
       business: {
         select: {
           name: true,
-          whatsappConnection: { select: { displayPhone: true, status: true, phoneNumberId: true } },
+          whatsappConnection: { select: { displayPhone: true, status: true, phoneNumberId: true, wabaId: true } },
         },
       },
     },
@@ -37,33 +38,24 @@ export default async function WhatsAppSettingsPage() {
     <section className="dashboard-welcome">
       <p className="eyebrow">CANAIS DE ATENDIMENTO</p>
       <h1>Conexão WhatsApp</h1>
-      <p className="auth-description">Conecte o WhatsApp Business de {user.business.name} à plataforma. A configuração final será concluída quando a conta Meta estiver pronta.</p>
+      <p className="auth-description">Conecte o WhatsApp Business de {user.business.name} à plataforma. A conexão com a Meta será finalizada quando sua conta estiver pronta.</p>
     </section>
-    <section className="settings-form">
-      <div>
-        <p className="eyebrow">STATUS DA CONEXÃO</p>
-        <h2 style={{ margin: "8px 0 10px", fontSize: 22 }}>{connection?.status === "connected" ? "Número conectado" : "Aguardando configuração da Meta"}</h2>
-        <p className="auth-description">{connection?.displayPhone ? `Número: ${connection.displayPhone}` : "Nenhum número foi vinculado a esta empresa ainda."}</p>
-        {connection?.phoneNumberId ? <p className="auth-footnote">ID do número: {connection.phoneNumberId}</p> : null}
-      </div>
-      <div>
-        <label>URL do webhook para cadastrar na Meta</label>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input readOnly value={webhookUrl} aria-label="URL do webhook" />
-        </div>
-        <p className="auth-footnote">Use esta URL nas configurações de Webhooks do produto WhatsApp no painel Meta for Developers. O token de verificação será configurado como variável de ambiente no servidor, nunca nesta tela.</p>
-      </div>
-      <div>
-        <p className="eyebrow">PRÓXIMOS PASSOS</p>
-        <ol className="auth-description" style={{ lineHeight: 1.9, paddingLeft: 20 }}>
-          <li>Concluir a criação da conta Meta Business.</li>
-          <li>Criar o aplicativo em Meta for Developers e adicionar WhatsApp.</li>
-          <li>Verificar se o número atual é elegível para coexistência com o aplicativo.</li>
-          <li>Concluir o vínculo seguro do número com esta empresa.</li>
-        </ol>
-        <a className="platform-back" href="https://developers.facebook.com/" target="_blank" rel="noreferrer">Abrir Meta for Developers ↗</a>
-      </div>
-      <p className="auth-footnote">Ainda não enviamos nem respondemos mensagens automaticamente. Isso só será ativado após a conexão e os testes com a Meta.</p>
+    <section style={{ marginBottom: 22, padding: 24, background: "linear-gradient(145deg,#141f2b,#0e151e)", border: "1px solid var(--line)", borderRadius: 14 }}>
+      <p className="eyebrow">WEBHOOK DA META</p>
+      <label style={{ display: "grid", gap: 8, color: "#cbd5df", fontSize: 12 }}>URL para cadastrar no painel Meta<input readOnly value={webhookUrl} /></label>
+      <p className="auth-footnote">O token de verificação e o App Secret ficam somente nas variáveis de ambiente do servidor. Assine o campo messages no webhook do produto WhatsApp.</p>
+    </section>
+    <ConnectionForm initial={connection ? { phoneNumberId: connection.phoneNumberId, wabaId: connection.wabaId || "", displayPhone: connection.displayPhone || "", status: connection.status } : null} />
+    <section style={{ marginTop: 22, padding: 24, background: "linear-gradient(145deg,#141f2b,#0e151e)", border: "1px solid var(--line)", borderRadius: 14 }}>
+      <p className="eyebrow">ANTES DE CONECTAR</p>
+      <ol className="auth-description" style={{ lineHeight: 1.9, paddingLeft: 20 }}>
+        <li>Concluir a criação da conta Meta Business.</li>
+        <li>Criar o aplicativo em Meta for Developers e adicionar WhatsApp.</li>
+        <li>Verificar se o número atual é elegível para coexistência com o aplicativo.</li>
+        <li>Concluir o vínculo seguro do número com esta empresa.</li>
+      </ol>
+      <a className="platform-back" href="https://developers.facebook.com/" target="_blank" rel="noreferrer">Abrir Meta for Developers ↗</a>
+      <p className="auth-footnote">Por enquanto, o webhook registra mensagens recebidas. O envio e as respostas automáticas serão ativados somente depois dos testes com a Meta.</p>
     </section>
   </main>;
 }
