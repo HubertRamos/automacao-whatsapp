@@ -26,7 +26,7 @@ Gere um segredo seguro com `openssl rand -base64 32`. Não use os valores de exe
 Na raiz do repositório:
 
 ```bash
-npm install
+npm install --prefix apps/web
 npm run db:generate
 npm run db:migrate
 npm run db:seed
