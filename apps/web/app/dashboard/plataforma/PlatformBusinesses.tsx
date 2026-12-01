@@ -15,7 +15,7 @@ export default function PlatformBusinesses({ initialBusinesses }: { initialBusin
   const [error, setError] = useState("");
 
   async function createBusiness(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(""); setMessage("");
+    event.preventDefault(); const formElement = event.currentTarget; setBusy(true); setError(""); setMessage("");
     const form = new FormData(event.currentTarget);
     const response = await fetch("/api/platform/businesses", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -24,7 +24,7 @@ export default function PlatformBusinesses({ initialBusinesses }: { initialBusin
     const data = await response.json();
     if (!response.ok) { setError(data.error || "Não foi possível cadastrar."); setBusy(false); return; }
     setBusinesses((current) => [{ ...data.business, createdAt: new Date().toISOString(), users: [{ fullName: String(form.get("adminName")), email: String(form.get("adminEmail")).toLowerCase() }] }, ...current]);
-    event.currentTarget.reset(); setMessage("Empresa cadastrada com sucesso. Guarde a senha informada e compartilhe-a com o administrador da empresa."); setBusy(false);
+    formElement.reset(); setMessage("Empresa cadastrada com sucesso. Guarde a senha informada e compartilhe-a com o administrador da empresa."); setBusy(false);
   }
 
   async function changeStatus(business: Business) {
