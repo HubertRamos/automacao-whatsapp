@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Business {
+  id          String            @id @default(cuid())
+  name        String
+  slug        String            @unique
+  status      String            @default("active")
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  users       User[]
+  settings    BusinessSettings?
+  customers   Customer[]
+  conversations Conversation[]
+  messages    Message[]
+}
+
+model User {
+  id           String     @id @default(cuid())
+  businessId   String?
+  business     Business?  @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  email        String     @unique
+  passwordHash String
+  fullName     String?
+  role         String     @default("owner")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model BusinessSettings {
+  id                  String   @id @default(cuid())
+  businessId          String   @unique
+  business            Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  assistantName       String   @default("Assistente")
+  assistantTone       String   @default("friendly")
+  businessDescription String?
+  timezone            String   @default("America/Sao_Paulo")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Customer {
+  id             String         @id @default(cuid())
+  businessId     String
+  business       Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  phoneE164      String
+  displayName    String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  conversations  Conversation[]
+
+  @@unique([businessId, phoneE164])
+  @@index([businessId])
+}
+
+model Conversation {
+  id            String    @id @default(cuid())
+  businessId    String
+  business      Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customerId    String
+  customer      Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  status        String    @default("open")
+  assignedToId  String?
+  aiPaused      Boolean   @default(false)
+  lastMessageAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  messages      Message[]
+
+  @@index([businessId, lastMessageAt])
+  @@index([customerId])
+}
+
+model Message {
+  id                String       @id @default(cuid())
+  businessId        String
+  business          Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  conversationId    String
+  conversation      Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  direction         String
+  senderType        String
+  body              String
+  providerMessageId String?
+  createdAt         DateTime     @default(now())
+
+  @@unique([businessId, providerMessageId])
+  @@index([businessId, conversationId, createdAt])
+}
