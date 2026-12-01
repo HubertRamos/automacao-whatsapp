@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "../../lib/supabase/server";
 
 export default async function DashboardPage() {
@@ -38,7 +39,7 @@ export default async function DashboardPage() {
   return (
     <main className="dashboard-shell">
       <header className="dashboard-topbar">
-        <a className="auth-brand" href="/"><span className="brand-mark">W</span> WhatsApp AI</a>
+        <Link className="auth-brand" href="/"><span className="brand-mark">W</span> WhatsApp AI</Link>
         <form action="/auth/signout" method="post"><button className="secondary-button" type="submit">Sair</button></form>
       </header>
       <section className="dashboard-welcome">
