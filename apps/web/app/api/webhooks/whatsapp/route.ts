@@ -15,6 +15,7 @@ export const runtime = "nodejs";
 };
 
 type MetaChange = {
+  field?: string;
   value?: {
     metadata?: { phone_number_id?: string; display_phone_number?: string };
     contacts?: Array<{ wa_id?: string; profile?: { name?: string } }>;
@@ -69,6 +70,7 @@ export async function POST(request: Request) {
 
   for (const entry of payload.entry ?? []) {
     for (const change of entry.changes ?? []) {
+      if (change.field && change.field !== "messages") continue;
       const value = change.value;
       const phoneNumberId = value?.metadata?.phone_number_id;
       if (!phoneNumberId) continue;
@@ -81,13 +83,14 @@ export async function POST(request: Request) {
 
       for (const message of value?.messages ?? []) {
         if (!message.id || !message.from) continue;
+        const phoneE164 = message.from.startsWith("+") ? message.from : `+${message.from}`;
         const contact = value?.contacts?.find((item) => item.wa_id === message.from);
         const customer = await db.customer.upsert({
-          where: { businessId_phoneE164: { businessId: connection.businessId, phoneE164: message.from } },
+          where: { businessId_phoneE164: { businessId: connection.businessId, phoneE164 } },
           update: contact?.profile?.name ? { displayName: contact.profile.name } : {},
           create: {
             businessId: connection.businessId,
-            phoneE164: message.from,
+            phoneE164,
             displayName: contact?.profile?.name ?? null,
           },
         });
