@@ -17,6 +17,7 @@ AUTH_SECRET="gere-um-segredo-aleatorio-com-pelo-menos-32-caracteres"
 BOOTSTRAP_ADMIN_EMAIL="seu-email"
 BOOTSTRAP_ADMIN_PASSWORD="uma-senha-forte-com-12-caracteres-ou-mais"
 BOOTSTRAP_BUSINESS_NAME="Nome da sua empresa"
+PLATFORM_ADMIN_EMAIL="seu-email" # opcional: habilita o painel de administração geral
 ```
 
 Gere um segredo seguro com `openssl rand -base64 32`. Não use os valores de exemplo em ambientes reais e nunca envie o arquivo `.env` ao Git.
@@ -33,7 +34,11 @@ npm run db:seed
 npm run dev
 ```
 
-Abra `http://localhost:3000/login` e entre com o e-mail e senha definidos em `.env`. O seed cria ou atualiza a empresa inicial e o usuário administrador. A senha é armazenada com hash bcrypt, nunca em texto puro.
+Abra `http://localhost:3000/login` e entre com o e-mail e senha definidos em `.env`. O seed cria ou atualiza a empresa inicial e o usuário administrador. Se `PLATFORM_ADMIN_EMAIL` for igual a `BOOTSTRAP_ADMIN_EMAIL`, esse usuário também recebe o papel `platform_admin` e acesso ao painel geral. Após configurar essa variável pela primeira vez, execute `npm run db:seed` novamente. A senha é armazenada com hash bcrypt, nunca em texto puro.
+
+## Administração de empresas
+
+Entre com o usuário autorizado por `PLATFORM_ADMIN_EMAIL` e acesse `/dashboard/plataforma`. Nesse painel é possível cadastrar empresas com seu primeiro administrador e senha inicial, além de suspender ou reativar o acesso. O servidor verifica o papel `platform_admin` em todas as operações; usuários administradores comuns não podem acessar essas rotas. A senha inicial deve ser compartilhada de forma segura com o responsável da empresa.
 
 ## Sessão
 - Login validado no servidor com bcrypt.
