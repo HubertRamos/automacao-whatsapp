@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { createBrowserClient } from "@supabase/ssr";
 
 export default function LoginPage() {
@@ -40,7 +41,7 @@ export default function LoginPage() {
   return (
     <main className="auth-shell">
       <section className="auth-card">
-        <Link hrefHome="/" />
+        <Link className="auth-brand" href="/"><span className="brand-mark">W</span> WhatsApp AI</Link>
         <p className="eyebrow">ÁREA ADMINISTRATIVA</p>
         <h1>Bem-vindo de volta.</h1>
         <p className="auth-description">Entre para acompanhar os atendimentos e configurar seu assistente.</p>
