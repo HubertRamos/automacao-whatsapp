@@ -1,23 +1,31 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { updateSession } from "./lib/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
-  const hasSupabaseConfig = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-  if (!hasSupabaseConfig) {
-    if (request.nextUrl.pathname.startsWith("/dashboard")) {
-      return NextResponse.redirect(new URL("/login?setup=supabase", request.url));
-    }
-    return NextResponse.next();
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const isDashboard = request.nextUrl.pathname.startsWith("/dashboard");
+
+  if (!url || !anonKey) {
+    return isDashboard ? NextResponse.redirect(new URL("/login", request.url)) : NextResponse.next();
   }
 
-  const response = await updateSession(request);
-  const supabaseConfigured = true;
-  if (supabaseConfigured && request.nextUrl.pathname.startsWith("/dashboard")) {
-    // getUser is called in the server page as the authoritative access check.
-  }
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(url, anonKey, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
+    },
+  });
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (isDashboard && !user) return NextResponse.redirect(new URL("/login", request.url));
+  if (request.nextUrl.pathname === "/login" && user) return NextResponse.redirect(new URL("/dashboard", request.url));
   return response;
 }
 
-export const config = {
-  matcher: ["/dashboard/:path*", "/login"],
-};
+export const config = { matcher: ["/dashboard/:path*", "/login"] };
