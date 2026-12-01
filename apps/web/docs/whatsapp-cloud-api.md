@@ -5,6 +5,7 @@
 - Endpoint de verificação do webhook: `GET /api/webhooks/whatsapp`.
 - Endpoint de eventos: `POST /api/webhooks/whatsapp`.
 - Endpoint autenticado de envio de texto: `POST /api/whatsapp/messages`.
+- Validação de credenciais e ativação do vínculo: `POST /api/whatsapp/connection/verify`.
 - Validação de assinatura `X-Hub-Signature-256` com o App Secret.
 - Roteamento multiempresa pelo `phone_number_id`.
 - Persistência idempotente de mensagens recebidas, clientes e conversas.
@@ -16,6 +17,7 @@
 Configure no ambiente local e na Vercel, sem commitar valores reais:
 
 - `WHATSAPP_WEBHOOK_VERIFY_TOKEN`: segredo aleatório definido por nós para a verificação GET.
+- `WHATSAPP_GRAPH_API_VERSION`: versão Graph API suportada pelo aplicativo Meta (ex.: versão vigente indicada no painel).
 - `WHATSAPP_APP_SECRET`: App Secret do aplicativo Meta, usado para validar a assinatura dos eventos.
 - `WHATSAPP_TOKEN_ENCRYPTION_KEY`: chave base64 de 32 bytes usada para criptografar tokens por empresa.
 - `NEXT_PUBLIC_APP_URL`: URL pública da aplicação, por exemplo `https://seu-dominio.vercel.app`.
@@ -43,4 +45,4 @@ Para manter o aplicativo WhatsApp Business no celular e usar Cloud API com o mes
 
 ## Limites atuais
 
-O webhook registra mensagens recebidas. Envio de mensagens, Embedded Signup, renovação de tokens, tratamento de mídia e automações de IA serão etapas seguintes. Nenhuma resposta automática é enviada por esta implementação.
+O webhook registra mensagens recebidas depois que o token é validado pela Meta. O envio de texto está preparado via endpoint autenticado. Embedded Signup, renovação de tokens, tratamento de mídia e automações de IA serão etapas seguintes. Nenhuma resposta automática é enviada por esta implementação.
