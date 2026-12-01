@@ -25,7 +25,7 @@ export default async function WhatsAppSettingsPage() {
   if (!user) redirect("/login");
   if (user.role === "platform_admin" || !user.businessId || !user.business) redirect("/dashboard");
 
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")).replace(/\\/$/, "");
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")).replace(/\/$/, "");
   const webhookUrl = `${appUrl}/api/webhooks/whatsapp`;
   const connection = user.business.whatsappConnection;
 
